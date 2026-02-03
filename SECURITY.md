@@ -8,7 +8,7 @@ We are using Microsoft's vulnerability definition as it is public and familiar t
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please report them to the project maintainers using [keybase](https://keybase.io/aeliux) or [email](mailto:itsaeliux@gmail.com?subject=Kryptor%20project%20vulnerability).
+Instead, please report them to the project maintainers using the security tab's private vulnerability reporting feature or [email](mailto:itsaeliux@gmail.com?subject=Kryptor%20project%20vulnerability).
 You will typically receive a response within 24 hours. If for some reason you do not, please follow up via email to ensure we received your original message.
 
 Please include the requested information listed below (as much as you can provide) to help us better understand the nature and scope of the possible issue:

@@ -7,7 +7,7 @@
 var target = Argument("t", "Build-Cli");
 var configuration = Argument("c", "Release");
 var runtime = Argument("r", "");
-var framework  = Argument("f", "");
+var framework = Argument("f", "");
 var output = Argument<string>("o", null);
 
 var noRestore = Argument("no-restore", false);
@@ -27,17 +27,20 @@ string engineTestProjectFile = "test/Kryptor.Tests/Kryptor.Tests.csproj";
 bool ignoreLockFile;
 bool CiBuild;
 
-DotNetMSBuildSettings GlobalMSBuildSettings => new(){
+DotNetMSBuildSettings GlobalMSBuildSettings => new()
+{
 	ContinuousIntegrationBuild = CiBuild,
 };
 
-DotNetRestoreSettings GlobalRestoreSettings => new(){
+DotNetRestoreSettings GlobalRestoreSettings => new()
+{
 	Runtime = runtime,
 	UseLockFile = !ignoreLockFile,
 	MSBuildSettings = GlobalMSBuildSettings,
 };
 
-DotNetBuildSettings GlobalBuildSettings => new(){
+DotNetBuildSettings GlobalBuildSettings => new()
+{
 	NoRestore = true,
 	Configuration = configuration,
 	Framework = framework,
@@ -46,19 +49,21 @@ DotNetBuildSettings GlobalBuildSettings => new(){
 	MSBuildSettings = GlobalMSBuildSettings,
 };
 
-DotNetTestSettings GlobalTestSettings => new(){
+DotNetTestSettings GlobalTestSettings => new()
+{
 	NoRestore = true,
 	NoBuild = true,
 	Verbosity = DotNetVerbosity.Normal,
-	Collectors = {"XPlat Code Coverage"},
-	Loggers = {"trx"},
+	Collectors = { "XPlat Code Coverage" },
+	Loggers = { "trx" },
 	Configuration = configuration,
 	Framework = framework,
 	Runtime = runtime,
 	MSBuildSettings = GlobalMSBuildSettings,
 };
 
-DotNetPublishSettings GlobalPublishSettings => new(){
+DotNetPublishSettings GlobalPublishSettings => new()
+{
 	NoRestore = true,
 	NoBuild = true,
 	Configuration = configuration,
@@ -68,7 +73,8 @@ DotNetPublishSettings GlobalPublishSettings => new(){
 	MSBuildSettings = GlobalMSBuildSettings,
 };
 
-DotNetPackSettings GlobalPackSettings => new(){
+DotNetPackSettings GlobalPackSettings => new()
+{
 	NoRestore = true,
 	NoBuild = true,
 	Configuration = configuration,
@@ -77,31 +83,38 @@ DotNetPackSettings GlobalPackSettings => new(){
 	MSBuildSettings = GlobalMSBuildSettings,
 };
 
-string ResolveRuntimeIdentifier(){
+string ResolveRuntimeIdentifier()
+{
 	var rawId = RuntimeInformation.RuntimeIdentifier;
 	string resId;
 
-	if (IsRunningOnLinux()){
+	if (IsRunningOnLinux())
+	{
 		resId = $"linux-{rawId.Split('-')[1]}";
 	}
-	else{
+	else
+	{
 		resId = rawId;
 	}
 
 	return resId;
 }
 
-Setup(context => {
+Setup(context =>
+{
 	CiBuild = GitHubActions.IsRunningOnGitHubActions;
 
-	if (CiBuild){
+	if (CiBuild)
+	{
 		Information("Running build in Github Actions");
 	}
 
-	if (context.TasksToExecute.Where(task => task.Name.StartsWith("Publish-")).Count() > 0){
+	if (context.TasksToExecute.Where(task => task.Name.StartsWith("Publish-")).Count() > 0)
+	{
 		ignoreLockFile = true;
 	}
-	else{
+	else
+	{
 		ignoreLockFile = false;
 	}
 });
@@ -109,22 +122,25 @@ Setup(context => {
 Task("Restore-Engine")
 	.Description("Restore kryptor engine dependencies")
 	.WithCriteria(!noRestore && !noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetRestore(engineProjectFile, GlobalRestoreSettings);
 	});
-	
+
 Task("Build-Engine")
 	.Description("Build kryptor engine")
 	.IsDependentOn("Restore-Engine")
 	.WithCriteria(!noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetBuild(engineProjectFile, GlobalBuildSettings);
 	});
 
 Task("Pack-Engine")
 	.Description("Create a NuGet package for kryptor engine")
 	.IsDependentOn("Build-Engine")
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetPack(engineProjectFile, GlobalPackSettings);
 	});
 
@@ -132,22 +148,25 @@ Task("Restore-Client")
 	.Description("Restore kryptor client utilities dependencies")
 	.IsDependentOn("Restore-Engine")
 	.WithCriteria(!noRestore && !noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetRestore(clientProjectFile, GlobalRestoreSettings);
 	});
-	
+
 Task("Build-Client")
 	.Description("Build kryptor client utilities")
 	.IsDependentOn("Restore-Client")
 	.WithCriteria(!noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetBuild(clientProjectFile, GlobalBuildSettings);
 	});
 
 Task("Pack-Client")
 	.Description("Create a NuGet package for kryptor client utilities")
 	.IsDependentOn("Build-Client")
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetPack(clientProjectFile, GlobalPackSettings);
 	});
 
@@ -155,7 +174,8 @@ Task("Restore-Cli")
 	.Description("Restore kryptor command line interface dependencies")
 	.IsDependentOn("Restore-Client")
 	.WithCriteria(!noRestore && !noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetRestore(cliProjectFile, GlobalRestoreSettings);
 	});
 
@@ -163,28 +183,32 @@ Task("Build-Cli")
 	.Description("Build kryptor command line interface")
 	.IsDependentOn("Restore-Cli")
 	.WithCriteria(!noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetBuild(cliProjectFile, GlobalBuildSettings);
 	});
 
 Task("Pack-Cli")
 	.Description("Create a NuGet package for kryptor command line interface")
 	.IsDependentOn("Build-Cli")
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetPack(cliProjectFile, GlobalPackSettings);
 	});
 
 Task("Publish-Cli")
 	.Description("Publish kryptor cli")
 	.IsDependentOn("Build-Cli")
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetPublish(cliProjectFile, GlobalPublishSettings);
 	});
 
 Task("Publish-Cli.bundle")
 	.Description("Publish kryptor cli bundled (self contained)")
 	.IsDependentOn("Build-Cli")
-	.Does(() => {
+	.Does(() =>
+	{
 		var publishSettings = GlobalPublishSettings;
 		publishSettings.SelfContained = true;
 		publishSettings.PublishTrimmed = true;
@@ -198,10 +222,12 @@ Task("Restore-Cli.Aot")
 	.Description("Restore kryptor cli native AOT dependencies")
 	.IsDependentOn("Restore-Client")
 	.WithCriteria(!noRestore && !noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		var restoreSettings = GlobalRestoreSettings;
 
-		if (string.IsNullOrEmpty(restoreSettings.Runtime)){
+		if (string.IsNullOrEmpty(restoreSettings.Runtime))
+		{
 			restoreSettings.Runtime = ResolveRuntimeIdentifier();
 		}
 
@@ -214,15 +240,18 @@ Task("Restore-Cli.Aot")
 Task("Publish-Cli.Aot")
 	.Description("Publish kryptor cli native AOT")
 	.IsDependentOn("Restore-Cli.Aot")
-	.Does(() => {
+	.Does(() =>
+	{
 		var publishSettings = GlobalPublishSettings;
 
-		if (string.IsNullOrEmpty(publishSettings.Runtime)){
+		if (string.IsNullOrEmpty(publishSettings.Runtime))
+		{
 			publishSettings.Runtime = ResolveRuntimeIdentifier();
 		}
 
-		if (string.IsNullOrEmpty(publishSettings.Framework)){
-			publishSettings.Framework = "net8.0";
+		if (string.IsNullOrEmpty(publishSettings.Framework))
+		{
+			publishSettings.Framework = "net10.0";
 		}
 
 		publishSettings.NoBuild = false;
@@ -237,7 +266,8 @@ Task("Restore-Engine.Test")
 	.Description("Restore kryptor engine test dependencies")
 	.IsDependentOn("Restore-Engine")
 	.WithCriteria(!noRestore && !noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetRestore(engineTestProjectFile, GlobalRestoreSettings);
 	});
 
@@ -245,14 +275,16 @@ Task("Build-Engine.Test")
 	.Description("Build kryptor engine test")
 	.IsDependentOn("Restore-Engine.Test")
 	.WithCriteria(!noBuild)
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetBuild(engineTestProjectFile, GlobalBuildSettings);
 	});
 
 Task("Test-Engine")
 	.Description("Run kryptor engine tests")
 	.IsDependentOn("Build-Engine.Test")
-	.Does(() => {
+	.Does(() =>
+	{
 		DotNetTest(engineTestProjectFile, GlobalTestSettings);
 	});
 
@@ -281,7 +313,7 @@ Task("Pack-All")
 	.IsDependentOn("Pack-Engine")
 	.IsDependentOn("Pack-Client")
 	.IsDependentOn("Pack-Cli");
-	
+
 Task("Test-All")
 	.Description("Run all tests")
 	.IsDependentOn("Test-Engine");

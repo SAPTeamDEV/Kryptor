@@ -14,8 +14,7 @@
     <Authors>Alireza Poodineh</Authors>
     <Company>SAP Team</Company>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Copyright>Copyright (c) SAP Team</Copyright>
-
+    
     <LangVersion>latest</LangVersion>
     <GenerateAssemblyInfo>True</GenerateAssemblyInfo>
     <TrimmerSingleWarn>false</TrimmerSingleWarn>

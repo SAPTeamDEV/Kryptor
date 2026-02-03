@@ -55,8 +55,6 @@ namespace SAPTeam.Kryptor.Cli.Wordlist
             {
                 // file parts to download, the default value is 1
                 ChunkCount = 4,
-                // the maximum number of times to fail
-                MaxTryAgainOnFailover = 8,
                 // release memory buffer after each 50 MB
                 MaximumMemoryBufferBytes = 1024 * 1024 * 64,
                 // download parts of the file as parallel or not. The default value is false
@@ -110,7 +108,7 @@ namespace SAPTeam.Kryptor.Cli.Wordlist
                 if (IndexEntry.Compressed)
                 {
                     Description = $"{IndexEntry.Id}: Extracting file";
-                    string fileName = new Request(IndexEntry.Uri.ToString()).GetFileName().Result;
+                    string fileName = Path.GetFileName(IndexEntry.Uri.LocalPath);
 
                     if (fileName.ToLower().EndsWith(".7z"))
                     {

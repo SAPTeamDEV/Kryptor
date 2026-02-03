@@ -5,30 +5,41 @@ For more information see the [.NET Foundation Code of Conduct](https://dotnetfou
 
 ## Prerequisites
 
-This project is actively developed using the following software.
-It is highly recommended that anyone contributing to this library use the same
-software.
+1. Linux or windows operating system (MacOS is not tested but may work)
+2. .NET SDK 10.0 or later
+3. Git (Required for cloning the repository and gitversioning)
+4. Working c compiler for AOT builds
+5. A code editor such as Visual Studio, Visual Studio Code (optional)
 
-1. [Visual Studio 2022][VS]
+## Getting Started
 
-## Building
+1. Fork the repository on GitHub
+2. Clone your forked repository to your local machine
+   ```bash
+   git clone <your-forked-repo-url>
+   ```
+3. Navigate to the project directory
+   ```bash
+   cd Kryptor
+   ```
+4. Build the project using the provided build script
+   ```bash
+   ./build.sh -t build-all -c Debug
+   ```
+5. Run tests to ensure everything is working correctly
+   ```bash
+   ./build.sh -t test-all
+   ```
+6. Start coding! Make your changes and improvements.
 
-To build this repository from the command line, you could run this command in the root of the repo:
+For windows, use `build.ps1` instead of `build.sh`.
 
-    dotnet build
-
-## Testing
-
-The Visual Studio 2022 Test Explorer will list and execute all tests.
-
-## Pull requests
-
-Pull requests are welcome! They may contain additional test cases (e.g. to demonstrate a failure),
-and/or product changes (with bug fixes or features). All product changes should be accompanied by
-additional tests to cover and justify the product change unless the product change is strictly an
-efficiency improvement and no outwardly observable change is expected.
-
-In the master branch, all tests should always pass. Added tests that fail should be marked as Skip
-via `[Fact(Skip = "Test does not pass yet")]` or similar message to keep our test pass rate at 100%.
-
- [VS]: https://www.visualstudio.com/downloads/
+To see all avaiable build targets, run:
+```bash
+./build.sh --tree
+```
+or
+```bash
+./build.sh --description
+```
+to get detailed information about each target.

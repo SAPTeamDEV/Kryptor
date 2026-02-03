@@ -4,21 +4,17 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'src/**'
-      - 'test/**'
+      - "src/**"
+      - "test/**"
     branches: [master, dev]
   pull_request:
     branches: [master]
-    
+
 permissions:
-  checks: 
-    write
-  contents:
-    write
-  packages:
-    write
-  pull-requests:
-    write
+  checks: write
+  contents: write
+  packages: write
+  pull-requests: write
 
 defaults:
   run:
@@ -45,17 +41,14 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           cache: true
-          cache-dependency-path: '**/packages.lock.json'
-          dotnet-version: | 
-            6.0.x
-            8.0.x
-            9.0.x
+          cache-dependency-path: "**/packages.lock.json"
+
       - name: Install dependencies
         run: |
           dotnet nuget update source github -u Aeliux -p ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text
           ./build.sh -t restore-all
           ./build.sh -t restore-tests
-          
+
       - name: Build
         run: |
           ./build.sh -t build-all -c ${{ matrix.configuration }} --no-restore true
@@ -63,8 +56,7 @@ jobs:
         shell: bash
 
       - name: Test
-        run: |
-          ./build.sh -t test-all -c ${{ matrix.configuration }} --no-build true
+        run: ./build.sh -t test-all -c ${{ matrix.configuration }} --no-build true
         shell: bash
 
       - name: Publish Test Results
@@ -79,13 +71,12 @@ jobs:
         if: env.CODECOV_TOKEN != '' && matrix.os == 'ubuntu' && matrix.configuration == 'Nuget'
         env:
           CODECOV_TOKEN: ${{ env.CODECOV_TOKEN }}
-  
+
       - name: Create NuGet package
         if: github.event_name != 'pull_request'
-        run: |
-          ./build.sh -t pack-all -c ${{ matrix.configuration }} --no-build true
+        run: ./build.sh -t pack-all -c ${{ matrix.configuration }} --no-build true
         shell: bash
-      
+
       - name: Deploy to Github packages
         continue-on-error: true
         run: |
@@ -105,6 +96,3 @@ jobs:
             dotnet nuget push $TARGET --api-key ${{ secrets.NUGET_API_KEY }} --source "nuget.org" --skip-duplicate || continue
           done
         shell: bash
-        
-      
-
