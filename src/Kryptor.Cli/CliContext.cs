@@ -91,7 +91,11 @@ namespace SAPTeam.Kryptor.Cli
                 }
                 else
                 {
+#if !AOT
                     AnsiConsole.WriteException(ex);
+#else
+                    throw;
+#endif
                 }
             }
         }

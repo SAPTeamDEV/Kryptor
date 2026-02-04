@@ -180,7 +180,8 @@ namespace SAPTeam.Kryptor.Cli
 
                         curLines++;
                     }
-                };
+                }
+                ;
 
                 foreach (ISession session in flaggedSessions)
                 {
@@ -615,9 +616,9 @@ namespace SAPTeam.Kryptor.Cli
                 throw new InvalidOperationException("The session must be paused before send request");
             }
 
-            if (request.DefaultValue is bool)
+            if (request.DefaultValue is bool defaultBool)
             {
-                Request = new PauseRequest(request.Message, request.DefaultValue.Cast<bool>());
+                Request = new PauseRequest(request.Message, defaultBool);
 
                 if (!NoInteractions && !_readerRunning)
                 {
@@ -629,7 +630,7 @@ namespace SAPTeam.Kryptor.Cli
                     await AsyncCompat.Delay(5, cancellationToken);
                 }
 
-                return Request.Response.Cast<TResponse>();
+                return (TResponse)(object)Request.Response;
             }
             else
             {
