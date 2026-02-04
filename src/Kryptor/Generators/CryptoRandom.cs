@@ -92,18 +92,7 @@ namespace SAPTeam.Kryptor.Generators
         /// A 32-bit signed integer greater than or equal to zero and less than <see cref="F:System.Int32.MaxValue"/>.
         /// </returns>
 
-        /* Unmerged change from project 'Kryptor (net461)'
-        Before:
-                public override int Next()
-                {
-                    // Mask away the sign bit so that we always return nonnegative integers
-        After:
-                public override int Next() =>
-                    // Mask away the sign bit so that we always return nonnegative integers
-        */
-        public override int Next() =>
-            // Mask away the sign bit so that we always return nonnegative integers
-            (int)GetRandomUInt32() & 0x7FFFFFFF;
+        public override int Next() => (int)GetRandomUInt32() & 0x7FFFFFFF; // Mask away the sign bit so that we always return nonnegative integers
 
         /// <summary>
         /// Returns a nonnegative random number less than the specified maximum.

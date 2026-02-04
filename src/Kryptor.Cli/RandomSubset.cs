@@ -53,50 +53,6 @@ namespace SAPTeam.Kryptor.Cli
             if (rand == null) throw new ArgumentNullException(nameof(rand));
             if (source == null) throw new ArgumentNullException(nameof(source));
 
-            /* Unmerged change from project 'Kryptor.Cli (net6.0)'
-            Before:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize));
-
-                        return RandomSubsetImpl(source, rand, subsetSize);
-            After:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize)) : RandomSubsetImpl(source, rand, subsetSize);
-            */
-
-            /* Unmerged change from project 'Kryptor.Cli.Legacy (net481)'
-            Before:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize));
-
-                        return RandomSubsetImpl(source, rand, subsetSize);
-            After:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize)) : RandomSubsetImpl(source, rand, subsetSize);
-            */
-
-            /* Unmerged change from project 'Kryptor.Cli.Legacy (net462)'
-            Before:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize));
-
-                        return RandomSubsetImpl(source, rand, subsetSize);
-            After:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize)) : RandomSubsetImpl(source, rand, subsetSize);
-            */
-
-            /* Unmerged change from project 'Kryptor.Cli.Legacy (net472)'
-            Before:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize));
-
-                        return RandomSubsetImpl(source, rand, subsetSize);
-            After:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize)) : RandomSubsetImpl(source, rand, subsetSize);
-            */
-
-            /* Unmerged change from project 'Kryptor.Cli.Native (net8.0)'
-            Before:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize));
-
-                        return RandomSubsetImpl(source, rand, subsetSize);
-            After:
-                        if (subsetSize < 0) throw new ArgumentOutOfRangeException(nameof(subsetSize)) : RandomSubsetImpl(source, rand, subsetSize);
-            */
             return subsetSize < 0 ? throw new ArgumentOutOfRangeException(nameof(subsetSize)) : RandomSubsetImpl(source, rand, subsetSize);
         }
 

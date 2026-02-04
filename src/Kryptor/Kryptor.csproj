@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net461;netstandard2.0;net6.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net462;netstandard2.0;net6.0;net10.0</TargetFrameworks>
     <AssemblyName>SAPTeam.Kryptor</AssemblyName>
     <RootNamespace>$(AssemblyName)</RootNamespace>
     <PackageId>$(AssemblyName)</PackageId>
@@ -16,7 +16,7 @@
     <Configurations>Debug;Release;Nuget;Indexer;Light</Configurations>
    </PropertyGroup>
 
-  <PropertyGroup Condition=" '$(TargetFramework)' == 'net461' Or '$(TargetFramework)' == 'netstandard2.0' ">
+  <PropertyGroup Condition=" '$(TargetFramework)' == 'net462' Or '$(TargetFramework)' == 'netstandard2.0' ">
     <IsLegacyBuild>True</IsLegacyBuild>
   </PropertyGroup>
   
@@ -32,7 +32,7 @@
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
 
     <PackageReference Include="System.Text.Json" Version="10.0.2" Condition=" '$(TargetFramework)' == 'netstandard2.0'" />
-    <PackageReference Include="System.Text.Json" Version="6.0.10" Condition=" '$(TargetFramework)' == 'net461'" />
+    <PackageReference Include="System.Text.Json" Version="6.0.10" Condition=" '$(TargetFramework)' == 'net462'" />
   </ItemGroup>
 
   <ItemGroup Condition=" '$(IsLegacyBuild)' != 'True' ">
