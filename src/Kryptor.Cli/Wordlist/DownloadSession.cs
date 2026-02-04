@@ -46,8 +46,11 @@ namespace SAPTeam.Kryptor.Cli.Wordlist
                 WriteIndented = false,
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
             };
-
+#if !AOT
             JsonWorker = new JsonWorker(null, SourceGenerationPackageContext.Default);
+#else
+            JsonWorker = null;
+#endif
 
             Description = $"{entry.Id}: Initializing download";
 
@@ -92,7 +95,10 @@ namespace SAPTeam.Kryptor.Cli.Wordlist
         {
             if (e.Error != null)
             {
-                File.WriteAllText(PackageFile.FullName, JsonWorker.ToJson(Downloader.Package));
+                if (JsonWorker != null)
+                {
+                    File.WriteAllText(PackageFile.FullName, JsonWorker.ToJson(Downloader.Package));
+                }
                 Exception = e.Error;
             }
             else
@@ -160,7 +166,7 @@ namespace SAPTeam.Kryptor.Cli.Wordlist
             CancellationToken = cancellationToken;
             Description = $"{IndexEntry.Id}: Starting download";
 
-            if (File.Exists(PackageFile.FullName))
+            if (File.Exists(PackageFile.FullName) && JsonWorker != null)
             {
                 DownloadPackage package = JsonWorker.ReadJson<DownloadPackage>(File.ReadAllText(PackageFile.FullName));
                 PackageFile.Delete();
@@ -228,9 +234,11 @@ namespace SAPTeam.Kryptor.Cli.Wordlist
         }
     }
 
+#if !AOT
     [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, WriteIndented = false, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     [JsonSerializable(typeof(DownloadPackage))]
     internal partial class SourceGenerationPackageContext : JsonSerializerContext
     {
     }
+#endif
 }
