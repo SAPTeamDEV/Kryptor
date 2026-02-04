@@ -28,11 +28,10 @@
   </ItemGroup>
     
   <ItemGroup Condition=" '$(IsLegacyBuild)' == 'True' ">
-    <PackageReference Include="System.ValueTuple" Version="4.5.0" />
+    <PackageReference Include="System.ValueTuple" Version="4.6.1" />
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
 
-    <PackageReference Include="System.Text.Json" Version="10.0.2" Condition=" '$(TargetFramework)' == 'netstandard2.0'" />
-    <PackageReference Include="System.Text.Json" Version="6.0.10" Condition=" '$(TargetFramework)' == 'net462'" />
+    <PackageReference Include="System.Text.Json" Version="10.0.2" />
   </ItemGroup>
 
   <ItemGroup Condition=" '$(IsLegacyBuild)' != 'True' ">
