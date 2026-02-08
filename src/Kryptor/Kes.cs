@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Buffers;
 using System.Data;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 using SAPTeam.Kryptor.CryptoProviders;
 using SAPTeam.Kryptor.Helpers;
@@ -27,11 +29,13 @@ namespace SAPTeam.Kryptor
         /// <summary>
         /// Gets max input buffer size for <see cref="CryptoProvider.DecryptBlockAsync"/>.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetDecryptionBufferSize(CryptoProcess process = default) => (process.BlockSize > 0 ? process.BlockSize : BlockSize) * Provider.DecryptionChunkSize;
 
         /// <summary>
         /// Gets max input buffer size for <see cref="CryptoProvider.EncryptBlockAsync"/>.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetEncryptionBufferSize(CryptoProcess process = default) => ((process.BlockSize > 0 ? process.BlockSize : BlockSize) * Provider.EncryptionChunkSize) - (Provider.Configuration.RemoveHash ? 0 : 32);
 
         #endregion
@@ -276,10 +280,21 @@ namespace SAPTeam.Kryptor
                     blockSize = blockSizeCallback(process);
                     int actualSize = (int)Math.Min(source.Length - source.Position, blockSize);
 
-                    byte[] slice = new byte[actualSize];
-                    await AsyncCompat.ReadAsync(source, slice, 0, slice.Length, cancellationToken);
-                    byte[] eSlice = await cryptoCallback(slice, process);
-                    await AsyncCompat.WriteAsync(dest, eSlice, 0, eSlice.Length, cancellationToken);
+                    // Use ArrayPool for temporary buffer to reduce allocations
+                    byte[] slice = ArrayPool<byte>.Shared.Rent(actualSize);
+                    try
+                    {
+                        await AsyncCompat.ReadAsync(source, slice, 0, actualSize, cancellationToken);
+                        
+                        // Create exact-size array for processing
+                        byte[] processSlice = actualSize == slice.Length ? slice : slice.AsSpan(0, actualSize).ToArray();
+                        byte[] eSlice = await cryptoCallback(processSlice, process);
+                        await AsyncCompat.WriteAsync(dest, eSlice, 0, eSlice.Length, cancellationToken);
+                    }
+                    finally
+                    {
+                        ArrayPool<byte>.Shared.Return(slice);
+                    }
 
                     counter += blockSize / chunckSize;
                     double prog = step * counter;

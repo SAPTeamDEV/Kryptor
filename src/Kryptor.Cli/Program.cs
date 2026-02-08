@@ -127,13 +127,13 @@ namespace SAPTeam.Kryptor.Cli
                 {
                     BlockSize = parseResult.GetValue(blockSize),
                     Provider = parseResult.GetValue(provider),
-                    Parameters = parseResult.GetValue(parameters)?.SelectMany(p => p.Split(',')).ToArray() ?? Array.Empty<string>(),
+                    Parameters = parseResult.GetValue(parameters)?.SelectMany(p => p.Split(',')).ToArray() ?? [],
                     Continuous = parseResult.GetValue(continuous),
                     RemoveHash = parseResult.GetValue(removeHash),
                     DynamicBlockProcessing = parseResult.GetValue(dbp),
                     OutputPath = parseResult.GetValue(outputPath),
                     KeyStore = parseResult.GetValue(keystore),
-                    Files = parseResult.GetValue(files) ?? Array.Empty<string>()
+                    Files = parseResult.GetValue(files) ?? []
                 };
 
                 EncryptionSessionHost sessionHost = new EncryptionSessionHost(globalOptions, dpo, parseResult.GetValue(hVerbose), parseResult.GetValue(keyChain), parseResult.GetValue(obfuscate));
@@ -166,13 +166,13 @@ namespace SAPTeam.Kryptor.Cli
                 {
                     BlockSize = parseResult.GetValue(blockSize),
                     Provider = parseResult.GetValue(provider),
-                    Parameters = parseResult.GetValue(parameters)?.SelectMany(p => p.Split(',')).ToArray() ?? Array.Empty<string>(),
+                    Parameters = parseResult.GetValue(parameters)?.SelectMany(p => p.Split(',')).ToArray() ?? [],
                     Continuous = parseResult.GetValue(continuous),
                     RemoveHash = parseResult.GetValue(removeHash),
                     DynamicBlockProcessing = parseResult.GetValue(dbp),
                     OutputPath = parseResult.GetValue(outputPath),
                     KeyStore = parseResult.GetValue(keystore),
-                    Files = parseResult.GetValue(files) ?? Array.Empty<string>()
+                    Files = parseResult.GetValue(files) ?? []
                 };
 
                 DecryptionSessionHost sessionHost = new DecryptionSessionHost(globalOptions, dpo);

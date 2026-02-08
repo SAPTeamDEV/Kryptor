@@ -10,8 +10,8 @@ namespace SAPTeam.Kryptor
     /// </summary>
     public class Header
     {
-        private static readonly byte[] StartHeaderPattern = new byte[] { 2, 97, 7, 64, 159, 37, 46, 128 };
-        private static readonly byte[] EndHeaderPattern = new byte[] { 97, 7, 64, 159, 37, 46, 128, 3 };
+        private static readonly byte[] StartHeaderPattern = [2, 97, 7, 64, 159, 37, 46, 128];
+        private static readonly byte[] EndHeaderPattern = [97, 7, 64, 159, 37, 46, 128, 3];
 
 #if NET6_0_OR_GREATER
         /// <summary>
@@ -67,13 +67,10 @@ namespace SAPTeam.Kryptor
                 throw new OverflowException("Huge header size");
             }
 
-            byte[] headerSize = new byte[2]
-            {
-                (byte)(b64.Length / 256),
-                (byte)(b64.Length % 256),
-            };
-
-            byte[] payload = headerSize.Concat(b64).ToArray();
+            byte[] payload = new byte[2 + b64.Length];
+            payload[0] = (byte)(b64.Length / 256);
+            payload[1] = (byte)(b64.Length % 256);
+            b64.CopyTo(payload, 2);
 
             return payload;
         }
@@ -86,14 +83,25 @@ namespace SAPTeam.Kryptor
         public byte[] ExportClassic()
         {
             byte[] b64 = ToBase64Json();
+            int totalLength = StartHeaderPattern.Length + b64.Length + EndHeaderPattern.Length;
 
-            byte[] payload = StartHeaderPattern.Concat(b64)
-                                               .Concat(EndHeaderPattern)
-                                               .ToArray();
+            if (totalLength > 8192)
+            {
+                throw new OverflowException($"Header payload size is out of allowed range {totalLength} > 8192");
+            }
 
-            return payload.Length > 8192
-                ? throw new OverflowException($"Header payload size is out of allowed range {payload} > 8192")
-                : payload;
+            byte[] payload = new byte[totalLength];
+            int offset = 0;
+            
+            StartHeaderPattern.CopyTo(payload, offset);
+            offset += StartHeaderPattern.Length;
+            
+            b64.CopyTo(payload, offset);
+            offset += b64.Length;
+            
+            EndHeaderPattern.CopyTo(payload, offset);
+
+            return payload;
         }
 
         private byte[] ToBase64Json()

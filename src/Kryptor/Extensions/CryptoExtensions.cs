@@ -14,10 +14,14 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>The computed hash array.</returns>
         public static byte[] Sha256(this byte[] buffer)
         {
+#if NET8_0_OR_GREATER
+            return SHA256.HashData(buffer);
+#else
             using (SHA256 sha256 = SHA256.Create())
             {
                 return sha256.ComputeHash(buffer);
             }
+#endif
         }
 
         /// <summary>
@@ -57,10 +61,14 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>The computed hash array.</returns>
         public static byte[] Sha384(this byte[] buffer)
         {
+#if NET8_0_OR_GREATER
+            return SHA384.HashData(buffer);
+#else
             using (SHA384 sha384 = SHA384.Create())
             {
                 return sha384.ComputeHash(buffer);
             }
+#endif
         }
 
         /// <summary>
@@ -70,10 +78,14 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>The computed hash array.</returns>
         public static byte[] Sha512(this byte[] buffer)
         {
+#if NET8_0_OR_GREATER
+            return SHA512.HashData(buffer);
+#else
             using (SHA512 sha512 = SHA512.Create())
             {
                 return sha512.ComputeHash(buffer);
             }
+#endif
         }
 
         /// <summary>
@@ -84,10 +96,14 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>The computed hash array.</returns>
         public static byte[] HmacSha256(this byte[] buffer, byte[] key)
         {
+#if NET8_0_OR_GREATER
+            return HMACSHA256.HashData(key, buffer);
+#else
             using (HMACSHA256 hmacSha256 = new HMACSHA256(key))
             {
                 return hmacSha256.ComputeHash(buffer);
             }
+#endif
         }
 
         /// <summary>
@@ -98,10 +114,14 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>The computed hash array.</returns>
         public static byte[] HmacSha384(this byte[] buffer, byte[] key)
         {
+#if NET8_0_OR_GREATER
+            return HMACSHA384.HashData(key, buffer);
+#else
             using (HMACSHA384 hmacSha384 = new HMACSHA384(key))
             {
                 return hmacSha384.ComputeHash(buffer);
             }
+#endif
         }
 
         /// <summary>
@@ -112,10 +132,14 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>The computed hash array.</returns>
         public static byte[] HmacSha512(this byte[] buffer, byte[] key)
         {
+#if NET8_0_OR_GREATER
+            return HMACSHA512.HashData(key, buffer);
+#else
             using (HMACSHA512 hmacSha512 = new HMACSHA512(key))
             {
                 return hmacSha512.ComputeHash(buffer);
             }
+#endif
         }
     }
 }

@@ -5,6 +5,8 @@
     <ProduceReferenceAssembly>True</ProduceReferenceAssembly>
     <GenerateAssemblyInfo>True</GenerateAssemblyInfo>
     <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <Deterministic>True</Deterministic>
 
     <IncludeSymbols>true</IncludeSymbols>

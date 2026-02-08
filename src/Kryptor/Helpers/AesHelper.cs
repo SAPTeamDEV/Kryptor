@@ -1,4 +1,6 @@
-﻿using System.Security.Cryptography;
+﻿using System.Buffers;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 
 namespace SAPTeam.Kryptor.Helpers
 {
@@ -7,6 +9,7 @@ namespace SAPTeam.Kryptor.Helpers
     /// </summary>
     public static class AesHelper
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void CheckArgument(byte[] arg, string paramName, int size = 0)
         {
             if (arg == null)
@@ -95,14 +98,21 @@ namespace SAPTeam.Kryptor.Helpers
                         {
                             try
                             {
-                                byte[] buffer = new byte[1024];
-                                int readBytes = 0;
-                                while ((readBytes = csDecrypt.Read(buffer, 0, buffer.Length)) > 0)
+                                byte[] buffer = ArrayPool<byte>.Shared.Rent(1024);
+                                try
                                 {
-                                    await AsyncCompat.WriteAsync(tempMemory, buffer, 0, readBytes, cancellationToken);
-                                }
+                                    int readBytes = 0;
+                                    while ((readBytes = csDecrypt.Read(buffer, 0, 1024)) > 0)
+                                    {
+                                        await AsyncCompat.WriteAsync(tempMemory, buffer, 0, readBytes, cancellationToken);
+                                    }
 
-                                return tempMemory.ToArray();
+                                    return tempMemory.ToArray();
+                                }
+                                finally
+                                {
+                                    ArrayPool<byte>.Shared.Return(buffer);
+                                }
                             }
                             catch (CryptographicException)
                             {
@@ -194,14 +204,21 @@ namespace SAPTeam.Kryptor.Helpers
                         {
                             try
                             {
-                                byte[] buffer = new byte[1024];
-                                int readBytes = 0;
-                                while ((readBytes = csDecrypt.Read(buffer, 0, buffer.Length)) > 0)
+                                byte[] buffer = ArrayPool<byte>.Shared.Rent(1024);
+                                try
                                 {
-                                    await AsyncCompat.WriteAsync(tempMemory, buffer, 0, readBytes, cancellationToken);
-                                }
+                                    int readBytes = 0;
+                                    while ((readBytes = csDecrypt.Read(buffer, 0, 1024)) > 0)
+                                    {
+                                        await AsyncCompat.WriteAsync(tempMemory, buffer, 0, readBytes, cancellationToken);
+                                    }
 
-                                return tempMemory.ToArray();
+                                    return tempMemory.ToArray();
+                                }
+                                finally
+                                {
+                                    ArrayPool<byte>.Shared.Return(buffer);
+                                }
                             }
                             catch (CryptographicException)
                             {

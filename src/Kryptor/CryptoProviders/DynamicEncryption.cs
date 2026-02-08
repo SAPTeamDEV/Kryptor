@@ -1,4 +1,6 @@
-﻿using SAPTeam.Kryptor.Extensions;
+﻿using System.Runtime.CompilerServices;
+
+using SAPTeam.Kryptor.Extensions;
 using SAPTeam.Kryptor.Helpers;
 
 namespace SAPTeam.Kryptor.CryptoProviders
@@ -47,9 +49,38 @@ namespace SAPTeam.Kryptor.CryptoProviders
             byte[] key2 = KeyStore[process.ChunkIndex - (Configuration.RemoveHash ? key1[4] : process.BlockHash[key1[27] % 32])];
             byte[] key3 = KeyStore[process.ChunkIndex + process.BlockSize];
 
-            byte[] mKey = process.BlockIndex > 0
-                ? ((byte[])process.ProcessData[$"b{process.BlockIndex - 1}.sha512"]).Concat(key1).Concat(key2).Concat(key3).Concat(process.BlockHash).ToArray()
-                : key1.Concat(key2).Concat(key3).Concat(process.BlockHash).ToArray();
+            byte[] mKey;
+            if (process.BlockIndex > 0)
+            {
+                byte[] previousSha512 = (byte[])process.ProcessData[$"b{process.BlockIndex - 1}.sha512"];
+                int totalLength = previousSha512.Length + key1.Length + key2.Length + key3.Length + process.BlockHash.Length;
+                mKey = new byte[totalLength];
+                
+                int offset = 0;
+                previousSha512.CopyTo(mKey, offset);
+                offset += previousSha512.Length;
+                key1.CopyTo(mKey, offset);
+                offset += key1.Length;
+                key2.CopyTo(mKey, offset);
+                offset += key2.Length;
+                key3.CopyTo(mKey, offset);
+                offset += key3.Length;
+                process.BlockHash.CopyTo(mKey, offset);
+            }
+            else
+            {
+                int totalLength = key1.Length + key2.Length + key3.Length + process.BlockHash.Length;
+                mKey = new byte[totalLength];
+                
+                int offset = 0;
+                key1.CopyTo(mKey, offset);
+                offset += key1.Length;
+                key2.CopyTo(mKey, offset);
+                offset += key2.Length;
+                key3.CopyTo(mKey, offset);
+                offset += key3.Length;
+                process.BlockHash.CopyTo(mKey, offset);
+            }
 
             return mKey.Sha256();
         }
@@ -79,6 +110,7 @@ namespace SAPTeam.Kryptor.CryptoProviders
             };
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static int GetDynamicBlockSize(KeyStore keyStore, CryptoProcess process)
         {
             int index = process.BlockIndex;
@@ -87,6 +119,7 @@ namespace SAPTeam.Kryptor.CryptoProviders
             return Math.Abs(BitConverter.ToInt32(lastBytes, 0) % 0xC000);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static int GetDynamicBlockEntropy(KeyStore keyStore, CryptoProcess process)
         {
             int index = process.BlockIndex * 4;
@@ -95,6 +128,7 @@ namespace SAPTeam.Kryptor.CryptoProviders
             return BitConverter.ToInt32(lastBytes, 0) % 0xC000;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static int GetDynamicChunkEntropy(KeyStore keyStore, CryptoProcess process)
         {
             int index = process.BlockIndex + process.ChunkIndex;

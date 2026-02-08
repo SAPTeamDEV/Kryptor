@@ -45,12 +45,12 @@
             if (!_initialized)
             {
                 BlockIndex = 0;
-                BlockHash = Array.Empty<byte>();
+                BlockHash = [];
 
                 ChunkIndex = 0;
 
-                BlockData = new Dictionary<string, object>();
-                ProcessData = new Dictionary<string, object>();
+                BlockData = [];
+                ProcessData = [];
 
                 _initialized = true;
             }
@@ -61,7 +61,7 @@
             BlockIndex++;
 
             BlockData.Clear();
-            BlockHash = Array.Empty<byte>();
+            BlockHash = [];
 
             if (resetChunk)
             {

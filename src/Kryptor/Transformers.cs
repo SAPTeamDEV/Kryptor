@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using System.Runtime.CompilerServices;
 
 using SAPTeam.Kryptor.Extensions;
 using SAPTeam.Kryptor.Generators;
@@ -47,11 +48,16 @@ namespace SAPTeam.Kryptor
             int length = array.Length;
             if (length == 0)
             {
-                return Array.Empty<T>(); // Nothing to rotate
+                return [];
             }
 
             // Normalize the rotation amount (handle negative values and large rotations)
             positions = ((positions % length) + length) % length;
+
+            if (positions == 0)
+            {
+                return array;
+            }
 
             // Create a temporary array to store rotated elements
             T[] rotatedArray = new T[length];
@@ -136,6 +142,7 @@ namespace SAPTeam.Kryptor
         /// <param name="collection">The collection of bytes.</param>
         /// <param name="seed">The seed value for the randomization.</param>
         /// <returns>The resulting 32-bit integer.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int ToAbsInt32(IEnumerable<byte> collection, int seed) => Math.Abs(ToInt32(collection, seed));
 
         /// <summary>
@@ -144,6 +151,7 @@ namespace SAPTeam.Kryptor
         /// <param name="collection">The collection of bytes.</param>
         /// <param name="seed">The seed value for the randomization.</param>
         /// <returns>The resulting 32-bit integer.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int ToInt32(IEnumerable<byte> collection, int seed) => BitConverter.ToInt32(Pick(collection, 4, seed).ToArray(), 0);
 
         /// <summary>
@@ -167,12 +175,27 @@ namespace SAPTeam.Kryptor
         public static byte[] CreateKey(KeyStore keyStore, CryptoProcess process)
         {
             int seed = ToAbsInt32(process.BlockHash, process.BlockIndex + process.ChunkIndex);
-            IEnumerable<byte> sets = Pick(keyStore.Keys, (seed % 8) + 1, seed).SelectMany(x => x);
+            
+            // Pick keys and flatten without SelectMany
+            byte[][] pickedKeys = Pick(keyStore.Keys, (seed % 8) + 1, seed).ToArray();
+            int totalLength = 0;
+            for (int i = 0; i < pickedKeys.Length; i++)
+            {
+                totalLength += pickedKeys[i].Length;
+            }
+            
+            byte[] sets = new byte[totalLength];
+            int offset = 0;
+            for (int i = 0; i < pickedKeys.Length; i++)
+            {
+                pickedKeys[i].CopyTo(sets, offset);
+                offset += pickedKeys[i].Length;
+            }
 
             byte[] mixed = Mix(seed, sets);
-            IEnumerable<byte> key = Pick(mixed, 32, seed);
+            byte[] key = Pick(mixed, 32, seed).ToArray();
 
-            return key.ToArray();
+            return key;
         }
 
         /// <summary>

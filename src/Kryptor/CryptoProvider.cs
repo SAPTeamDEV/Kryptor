@@ -1,4 +1,6 @@
-﻿using SAPTeam.Kryptor.CryptoProviders;
+﻿using System.Runtime.CompilerServices;
+
+using SAPTeam.Kryptor.CryptoProviders;
 using SAPTeam.Kryptor.Extensions;
 using SAPTeam.Kryptor.Helpers;
 
@@ -143,14 +145,26 @@ namespace SAPTeam.Kryptor
                 process.ChunkIndex = 0;
             }
 
-            process.BlockHash = Configuration.RemoveHash ? Array.Empty<byte>() : data.Sha256();
+            process.BlockHash = Configuration.RemoveHash ? [] : data.Sha256();
             byte[] hash = Configuration.DynamicBlockProcessing ? Transformers.Rotate(process.BlockHash, DynamicEncryption.GetDynamicBlockEntropy(KeyStore, process)) : process.BlockHash;
-            List<byte> result = new List<byte>(hash);
+            
+            // Pre-calculate capacity: hash + (chunks * chunk size)
+            int estimatedChunks = (data.Length + EncryptionChunkSize - 1) / EncryptionChunkSize;
+            List<byte> result = new List<byte>(hash.Length + (estimatedChunks * DecryptionChunkSize));
+            result.AddRange(hash);
 
             foreach (byte[] chunk in data.Chunk(EncryptionChunkSize))
             {
                 IEnumerable<byte> c = await EncryptChunkAsync(chunk, process, cancellationToken);
-                result.AddRange(Configuration.DynamicBlockProcessing ? Transformers.Rotate(c.ToArray(), DynamicEncryption.GetDynamicChunkEntropy(KeyStore, process)) : c);
+                if (Configuration.DynamicBlockProcessing)
+                {
+                    byte[] cArray = c as byte[] ?? c.ToArray();
+                    result.AddRange(Transformers.Rotate(cArray, DynamicEncryption.GetDynamicChunkEntropy(KeyStore, process)));
+                }
+                else
+                {
+                    result.AddRange(c);
+                }
                 process.ChunkIndex++;
             }
 
@@ -177,24 +191,39 @@ namespace SAPTeam.Kryptor
                 process.ChunkIndex = 0;
             }
 
-            IEnumerable<byte[]> chunks;
-
-            if (Configuration.RemoveHash)
+            int dataOffset = 0;
+            
+            if (!Configuration.RemoveHash)
             {
-                chunks = data.Chunk(DecryptionChunkSize);
+                // Extract hash without allocating via Take
+                process.BlockHash = new byte[32];
+                Array.Copy(data, 0, process.BlockHash, 0, 32);
+                
+                if (Configuration.DynamicBlockProcessing)
+                {
+                    process.BlockHash = Transformers.Rotate(process.BlockHash, DynamicEncryption.GetDynamicBlockEntropy(KeyStore, process) * -1);
+                }
+                dataOffset = 32;
             }
-            else
-            {
-                byte[] _hash = data.Take(32).ToArray();
-                process.BlockHash = Configuration.DynamicBlockProcessing ? Transformers.Rotate(_hash, DynamicEncryption.GetDynamicBlockEntropy(KeyStore, process) * -1) : _hash;
-                chunks = data.Skip(32).Chunk(DecryptionChunkSize);
-            }
 
-            List<byte> result = new List<byte>();
+            // Pre-calculate capacity for result list
+            int estimatedChunks = (data.Length - dataOffset + DecryptionChunkSize - 1) / DecryptionChunkSize;
+            List<byte> result = new List<byte>(estimatedChunks * EncryptionChunkSize);
 
-            foreach (byte[] chunk in chunks)
+            // Process chunks without Skip/Chunk allocation overhead
+            int dataLength = data.Length - dataOffset;
+            for (int i = 0; i < dataLength; i += DecryptionChunkSize)
             {
-                result.AddRange(await DecryptChunkAsync(Configuration.DynamicBlockProcessing ? Transformers.Rotate(chunk, DynamicEncryption.GetDynamicChunkEntropy(KeyStore, process) * -1) : chunk, process, cancellationToken));
+                int chunkLength = Math.Min(DecryptionChunkSize, dataLength - i);
+                byte[] chunk = new byte[chunkLength];
+                Array.Copy(data, dataOffset + i, chunk, 0, chunkLength);
+                
+                if (Configuration.DynamicBlockProcessing)
+                {
+                    chunk = Transformers.Rotate(chunk, DynamicEncryption.GetDynamicChunkEntropy(KeyStore, process) * -1);
+                }
+                
+                result.AddRange(await DecryptChunkAsync(chunk, process, cancellationToken));
                 process.ChunkIndex++;
             }
 

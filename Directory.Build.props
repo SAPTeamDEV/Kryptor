@@ -23,6 +23,8 @@
     <NoWarn>SYSLIB0002;SYSLIB0005;SYSLIB0012;SYSLIB0020;CS8002</NoWarn>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Features>strict</Features>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Kryptor.snk</AssemblyOriginatorKeyFile>

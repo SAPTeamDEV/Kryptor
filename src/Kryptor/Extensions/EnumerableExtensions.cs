@@ -51,12 +51,23 @@ namespace SAPTeam.Kryptor.Extensions
         /// <returns>Start index of first occurrence.</returns>
         public static int LocatePattern<T>(this IEnumerable<T> src, IEnumerable<T> pattern)
         {
-            for (int i = 0; i < src.Count(); i++)
+            T[] srcArray = src as T[] ?? src.ToArray();
+            T[] patternArray = pattern as T[] ?? pattern.ToArray();
+            int patternLength = patternArray.Length;
+            int srcLength = srcArray.Length;
+
+            for (int i = 0; i <= srcLength - patternLength; i++)
             {
-                if (src.Skip(i).Take(pattern.Count()).SequenceEqual(pattern))
+                bool found = true;
+                for (int j = 0; j < patternLength; j++)
                 {
-                    return i;
+                    if (!EqualityComparer<T>.Default.Equals(srcArray[i + j], patternArray[j]))
+                    {
+                        found = false;
+                        break;
+                    }
                 }
+                if (found) return i;
             }
 
             return -1;

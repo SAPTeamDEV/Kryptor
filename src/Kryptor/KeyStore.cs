@@ -1,4 +1,6 @@
-﻿using SAPTeam.Kryptor.Extensions;
+﻿using System.Runtime.CompilerServices;
+
+using SAPTeam.Kryptor.Extensions;
 using SAPTeam.Kryptor.Generators;
 
 namespace SAPTeam.Kryptor
@@ -19,7 +21,11 @@ namespace SAPTeam.Kryptor
         /// <returns>
         /// The key at the specified index.
         /// </returns>
-        public byte[] this[int index] => Keys[Math.Abs(index) % Keys.Length];
+        public byte[] this[int index]
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Keys[Math.Abs(index) % Keys.Length];
+        }
 
         /// <summary>
         /// Gets the keys to store.
@@ -50,7 +56,14 @@ namespace SAPTeam.Kryptor
             Raw = bytes;
             Keys = Raw.Chunk(32).Where(x => x.Length == 32).ToArray();
 
-            Fingerprint = Transformers.Pick(Raw.Sha512(), 12, Raw.Length + Raw[4] + Raw[Raw.Length - 5] + Raw.Length + Raw[14] + Raw[Raw.Length - 10]).ToArray().Sha256().Take(20).ToArray();
+            // Optimize fingerprint calculation
+            byte[] sha512 = Raw.Sha512();
+            int seed = Raw.Length + Raw[4] + Raw[Raw.Length - 5] + Raw.Length + Raw[14] + Raw[Raw.Length - 10];
+            byte[] picked = Transformers.Pick(sha512, 12, seed).ToArray();
+            byte[] sha256 = picked.Sha256();
+            
+            Fingerprint = new byte[20];
+            Array.Copy(sha256, 0, Fingerprint, 0, 20);
         }
 
         /// <summary>
